@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "chokepoint-engine/watch-trigger",
+  "title": "WatchTrigger",
+  "description": "提前预判的核心:把'什么会验证/证伪这个论文'登记成可监控的触发器。配合 /schedule 或 /loop 定期重跑。",
+  "type": "object",
+  "required": ["thesis_id", "kind", "condition", "check_via"],
+  "properties": {
+    "thesis_id": { "type": "string", "description": "关联的论文 id" },
+    "kind": {
+      "type": "string",
+      "enum": ["validation", "invalidation"],
+      "description": "validation=兑现信号(模型对了);invalidation=证伪信号(该撤了)"
+    },
+    "condition": {
+      "type": "string",
+      "description": "可判定的条件,如 'AXTI Q3 营收同比 > 共识 14% 即兑现' 或 '出现可量产 InP 替代衬底即证伪'"
+    },
+    "metric": { "type": "string", "description": "监控的指标,如 revenue_yoy / indium_spot_price / new_entrant" },
+    "threshold": { "type": "string", "description": "触发阈值" },
+    "expected_date": { "type": "string", "description": "预计何时能判定(如下次财报日)" },
+    "check_via": {
+      "type": "string",
+      "description": "用哪个 adapter 去核对",
+      "enum": ["financials", "commodity-prices", "supply-chain-map", "institutional-flow", "demand-anchor"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "triggered_hit", "triggered_miss", "expired"],
+      "default": "pending"
+    },
+    "last_checked": { "type": "string", "format": "date" },
+    "notes": { "type": "string" }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "chokepoint-engine/thesis",
+  "title": "ChokepointThesis",
+  "description": "阶段 6 产出的结构化建仓论文。每篇存进 knowledge-base/theses/。固定结构 → 可比较、可累积、可回测。",
+  "type": "object",
+  "required": ["id", "as_of_date", "industry", "anchor", "node", "verdict", "valuation", "catalysts", "invalidation", "conviction", "disclaimer"],
+  "properties": {
+    "id": { "type": "string", "description": "唯一 ID,如 2026-05-31-AXTI" },
+    "as_of_date": { "type": "string", "format": "date", "description": "数据截止日(行情/市值随时变,必须钉死)" },
+    "industry": { "type": "string", "description": "分析的行业/主题" },
+    "anchor": {
+      "type": "object",
+      "description": "阶段 1 需求锚点",
+      "properties": {
+        "driver": { "type": "string" },
+        "magnitude": { "type": "string" },
+        "certainty": { "type": "string", "enum": ["高", "中", "低"] },
+        "sources": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "node": {
+      "type": "object",
+      "description": "标的节点(引用 node.schema.json 的结构)",
+      "properties": {
+        "name": { "type": "string" },
+        "ticker": { "type": "string" },
+        "layer": { "type": "string" },
+        "chokepoint_logic": { "type": "string", "description": "为什么它是卡点(一句话讲清霍尔木兹式逻辑)" },
+        "score": { "type": "object", "description": "见 node.schema.json 的 score" }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "description": "阶段 4 红队结果",
+      "properties": {
+        "refute_votes": { "type": "integer", "description": "5 视角中判证伪的票数" },
+        "survived": { "type": "boolean" },
+        "weakest_assumption": { "type": "string", "description": "存活后最脆弱的那条假设(需持续监控)" },
+        "lens_findings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "valuation": {
+      "type": "object",
+      "description": "阶段 5 估值(三档)",
+      "properties": {
+        "current_mc": { "type": "string" },
+        "bull": { "type": "string" }, "base": { "type": "string" }, "bear": { "type": "string" },
+        "asymmetry_ratio": { "type": "string", "description": "上行空间 ÷ 下行风险" },
+        "capital_structure_discount": { "type": "string", "description": "稀释/资本结构折扣说明(红队 L4)" }
+      }
+    },
+    "catalysts": {
+      "type": "array",
+      "description": "什么事件、何时,会验证这个模型",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event": { "type": "string" },
+          "expected_date": { "type": "string" },
+          "expectation_vs_consensus": { "type": "string", "description": "我们的预期 vs 卖方共识 = 预期差" }
+        }
+      }
+    },
+    "invalidation": {
+      "type": "array",
+      "description": "出现什么就说明论文错了(引用 watch-trigger.schema.json)",
+      "items": { "type": "object" }
+    },
+    "conviction": { "type": "string", "enum": ["High", "Medium", "Low"] },
+    "disclaimer": { "type": "string", "default": "本论文为研究用途,不构成投资建议。" }
+  }
+}

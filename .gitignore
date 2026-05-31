@@ -1,0 +1,17 @@
+# OS / 编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+
+# 密钥 / 环境(将来接财经数据 API/MCP 时别提交)
+.env
+.env.*
+*.key
+secrets.*
+
+# 依赖 / 构建(将来若加工具链)
+node_modules/
+dist/
+*.log

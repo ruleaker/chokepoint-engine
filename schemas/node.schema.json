@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "chokepoint-engine/node",
+  "title": "SupplyChainNode",
+  "description": "供应链图谱中的一个节点,及其卡点评分。阶段 2 产出骨架,阶段 3 填 score。",
+  "type": "object",
+  "required": ["layer", "name", "supplies"],
+  "properties": {
+    "layer": {
+      "type": "string",
+      "description": "在链上的层级",
+      "enum": ["finished_good", "module_integration", "key_component", "process_equipment", "substrate_material", "raw_material"]
+    },
+    "name": { "type": "string", "description": "公司或标的名称" },
+    "ticker": { "type": "string", "description": "股票代码(若上市),如 AXTI、SIVE.ST" },
+    "supplies": { "type": "string", "description": "它供应什么" },
+    "customers": { "type": "array", "items": { "type": "string" }, "description": "主要下游客户" },
+    "substitutes": { "type": "string", "description": "已知替代材料/工艺/路线;为空表示暂未发现" },
+    "killed": {
+      "type": "object",
+      "description": "若被 3 条 kill 标准之一淘汰",
+      "properties": {
+        "by": { "type": "string", "enum": ["K1_no_revenue_growth", "K2_not_monopoly", "K3_bypassable"] },
+        "reason": { "type": "string" }
+      }
+    },
+    "score": {
+      "type": "object",
+      "description": "7 维评分;每维 value 0-5,带 evidence 来源",
+      "properties": {
+        "D1_irreplaceability": { "$ref": "#/$defs/scoredDim" },
+        "D2_concentration":    { "$ref": "#/$defs/scoredDim" },
+        "D3_criticality":      { "$ref": "#/$defs/scoredDim" },
+        "D4_demand_certainty": { "$ref": "#/$defs/scoredDim" },
+        "D5_revenue_inflection": { "$ref": "#/$defs/scoredDim" },
+        "D6_mispricing":       { "$ref": "#/$defs/scoredDim" },
+        "D7_catalyst_proximity": { "$ref": "#/$defs/scoredDim" },
+        "weighted_total": { "type": "number", "description": "加权总分,满分 80" },
+        "conviction": { "type": "string", "enum": ["High", "Medium", "Low"] }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string" },
+          "tier": { "type": "string", "enum": ["T0", "T1", "T2", "T3"] },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "scoredDim": {
+      "type": "object",
+      "required": ["value"],
+      "properties": {
+        "value": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "evidence": { "type": "string", "description": "支撑该分数的来源/理由;无来源记 [未取证] 且 value=0" }
+      }
+    }
+  }
+}
